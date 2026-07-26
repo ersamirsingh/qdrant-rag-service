@@ -1,6 +1,6 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { config } from '../config.js';
-import { logger } from '../logger.js';
+import { config } from '../config/env.js';
+import { logger } from '../utils/logger.js';
 
 let genAIInstance = null;
 

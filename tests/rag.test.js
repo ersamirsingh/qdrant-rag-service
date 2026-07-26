@@ -5,7 +5,7 @@ jest.unstable_mockModule('../src/embeddings/gemini.js', () => ({
   generateEmbedding: jest.fn().mockResolvedValue(new Array(768).fill(0.1)),
 }));
 
-jest.unstable_mockModule('../src/qdrant.js', () => ({
+jest.unstable_mockModule('../src/vectorstore/qdrantClient.js', () => ({
   searchPoints: jest.fn(),
   ensureCollection: jest.fn(),
   upsertPoints: jest.fn(),
@@ -24,8 +24,8 @@ jest.unstable_mockModule('@google/generative-ai', () => ({
   })),
 }));
 
-const { processQuery } = await import('../src/rag.js');
-const { searchPoints } = await import('../src/qdrant.js');
+const { processQuery } = await import('../src/services/ragService.js');
+const { searchPoints } = await import('../src/vectorstore/qdrantClient.js');
 
 describe('RAG Pipeline & Threshold Fallback (Mocked)', () => {
   test('returns fallback string when score is below similarity threshold', async () => {

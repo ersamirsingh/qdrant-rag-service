@@ -11,7 +11,7 @@ export const config = {
     apiKey: process.env.GEMINI_API_KEY || '',
     model: process.env.GEMINI_MODEL || 'gemini-2.0-flash',
     embeddingModel: process.env.GEMINI_EMBEDDING_MODEL || 'text-embedding-004',
-    embeddingDimension: 768, // text-embedding-004 output dimension
+    embeddingDimension: 768,
   },
 
   qdrant: {

@@ -1,7 +1,7 @@
 import express from 'express';
-import { config } from './config.js';
-import { logger } from './logger.js';
-import { router } from './routes.js';
+import { config } from './config/env.js';
+import { logger } from './utils/logger.js';
+import { router } from './routes/ragRoutes.js';
 
 export const app = express();
 

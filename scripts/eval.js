@@ -1,12 +1,12 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { config } from '../src/config.js';
+import { config } from '../src/config/env.js';
 import { parseDocument } from '../src/parsers/index.js';
-import { chunkText } from '../src/chunker.js';
+import { chunkText } from '../src/utils/textChunker.js';
 import { generateEmbedding } from '../src/embeddings/gemini.js';
-import { processQuery } from '../src/rag.js';
-import { upsertPoints, ensureCollection } from '../src/qdrant.js';
+import { processQuery } from '../src/services/ragService.js';
+import { upsertPoints, ensureCollection } from '../src/vectorstore/qdrantClient.js';
 
 // 15 Test Triples
 const testDataset = [

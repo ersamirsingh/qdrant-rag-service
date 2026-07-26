@@ -1,22 +1,14 @@
 import crypto from 'node:crypto';
 
-/**
- * Estimates token count for text.
- * Rule of thumb: ~4 characters per token in standard text.
- */
 export function countTokens(text) {
   if (!text) return 0;
   return Math.ceil(text.length / 4);
 }
 
-/**
- * Formats a SHA-256 hash into a valid 36-char UUID string format.
- */
 export function generatePointId(sourcePath, chunkIndex, content) {
   const payload = `${sourcePath}::${chunkIndex}::${content.trim()}`;
   const hash = crypto.createHash('sha256').update(payload).digest('hex');
 
-  // Format hash as standard UUID v4 style string (8-4-4-4-12)
   return [
     hash.substring(0, 8),
     hash.substring(8, 12),
@@ -26,9 +18,6 @@ export function generatePointId(sourcePath, chunkIndex, content) {
   ].join('-');
 }
 
-/**
- * Chunks document text using estimated token counts with specified overlap.
- */
 export function chunkText(text, options = {}) {
   const chunkSize = options.chunkSize || 500;
   const overlap = options.chunkOverlap || 50;
@@ -47,8 +36,7 @@ export function chunkText(text, options = {}) {
 
   while (start < normalized.length) {
     let end = start + charChunkSize;
-    
-    // Try to break cleanly on paragraph or sentence boundaries if available
+
     if (end < normalized.length) {
       const lastBreak = normalized.lastIndexOf('\n\n', end);
       if (lastBreak > start + charChunkSize * 0.5) {

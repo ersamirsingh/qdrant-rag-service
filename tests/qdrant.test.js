@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { ensureCollection, searchPoints, upsertPoints } from '../src/qdrant.js';
+import { ensureCollection, searchPoints, upsertPoints } from '../src/vectorstore/qdrantClient.js';
 
 describe('Qdrant Vector Store Wrapper (Mocked)', () => {
   let mockClient;

@@ -1,13 +1,13 @@
 import express from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { config } from './config.js';
-import { logger } from './logger.js';
-import { parseDocument } from './parsers/index.js';
-import { chunkText, generatePointId } from './chunker.js';
-import { generateEmbedding } from './embeddings/gemini.js';
-import { upsertPoints } from './qdrant.js';
-import { processQuery } from './rag.js';
+import { config } from '../config/env.js';
+import { logger } from '../utils/logger.js';
+import { parseDocument } from '../parsers/index.js';
+import { chunkText, generatePointId } from '../utils/textChunker.js';
+import { generateEmbedding } from '../embeddings/gemini.js';
+import { upsertPoints } from '../vectorstore/qdrantClient.js';
+import { processQuery } from '../services/ragService.js';
 
 export const router = express.Router();
 

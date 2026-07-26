@@ -1,4 +1,4 @@
-import { chunkText, generatePointId, countTokens } from '../src/chunker.js';
+import { chunkText, generatePointId, countTokens } from '../src/utils/textChunker.js';
 
 describe('Chunker & Point ID Generator', () => {
   test('countTokens estimates ~4 characters per token', () => {

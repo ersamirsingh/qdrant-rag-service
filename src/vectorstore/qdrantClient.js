@@ -1,6 +1,6 @@
 import { QdrantClient } from '@qdrant/js-client-rest';
-import { config } from './config.js';
-import { logger } from './logger.js';
+import { config } from '../config/env.js';
+import { logger } from '../utils/logger.js';
 
 let clientInstance = null;
 
@@ -17,9 +17,6 @@ export function getQdrantClient() {
   return clientInstance;
 }
 
-/**
- * Ensures the target Qdrant collection exists with proper vector size and distance metric.
- */
 export async function ensureCollection(customClient = null) {
   const client = customClient || getQdrantClient();
   const collectionName = config.qdrant.collectionName;
@@ -47,9 +44,6 @@ export async function ensureCollection(customClient = null) {
   }
 }
 
-/**
- * Upserts a batch of points into Qdrant idempotently.
- */
 export async function upsertPoints(points, customClient = null) {
   const client = customClient || getQdrantClient();
   await ensureCollection(client);
@@ -66,9 +60,6 @@ export async function upsertPoints(points, customClient = null) {
   }
 }
 
-/**
- * Searches Qdrant collection using query vector and optional metadata filter.
- */
 export async function searchPoints(vector, topK, filterSource = null, customClient = null) {
   const client = customClient || getQdrantClient();
   await ensureCollection(client);

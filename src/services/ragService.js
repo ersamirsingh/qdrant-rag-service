@@ -1,8 +1,8 @@
 import { GoogleGenerativeAI } from '@google/generative-ai';
-import { config } from './config.js';
-import { logger } from './logger.js';
-import { generateEmbedding } from './embeddings/gemini.js';
-import { searchPoints } from './qdrant.js';
+import { config } from '../config/env.js';
+import { logger } from '../utils/logger.js';
+import { generateEmbedding } from '../embeddings/gemini.js';
+import { searchPoints } from '../vectorstore/qdrantClient.js';
 
 export async function processQuery(queryText, options = {}) {
   const startTime = Date.now();
@@ -10,14 +10,10 @@ export async function processQuery(queryText, options = {}) {
   const filterSource = options.filterSource || null;
   const threshold = options.similarityThreshold ?? config.rag.similarityThreshold;
 
-  // 1. Embed query text
   const queryVector = await generateEmbedding(queryText);
-
-  // 2. Perform similarity search in Qdrant
   const hits = await searchPoints(queryVector, topK, filterSource);
   const chunksRetrieved = hits.length;
 
-  // Check similarity threshold
   const topScore = hits.length > 0 ? hits[0].score : 0;
   if (hits.length === 0 || topScore < threshold) {
     const latencyMs = Date.now() - startTime;
@@ -37,7 +33,6 @@ export async function processQuery(queryText, options = {}) {
     };
   }
 
-  // 3. Construct Context & Prompt with Citation Instructions
   const contextBlocks = hits.map((hit, idx) => {
     const p = hit.payload;
     return `--- Chunk [${idx + 1}] (Source: ${p.source}, Chunk Index: ${p.chunk_index}, Score: ${hit.score.toFixed(3)}) ---\n${p.text}`;
@@ -56,7 +51,6 @@ QUESTION:
 ${queryText}
 `;
 
-  // 4. Send Prompt to Gemini
   const genAI = new GoogleGenerativeAI(config.gemini.apiKey);
   const model = genAI.getGenerativeModel({ model: config.gemini.model });
 
@@ -64,7 +58,6 @@ ${queryText}
   const response = result.response;
   const answerText = response.text();
 
-  // Extract Gemini token usage metadata
   const usage = response.usageMetadata || {};
   const tokenUsage = {
     inputTokens: usage.promptTokenCount || 0,
@@ -74,7 +67,6 @@ ${queryText}
 
   const latencyMs = Date.now() - startTime;
 
-  // Log query analytics
   logger.info(
     {
       queryText,
