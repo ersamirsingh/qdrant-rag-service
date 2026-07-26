@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
-    "test": "jest --config jest.config.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.config.js",
     "eval": "node scripts/eval.js",
     "gen:docs": "node scripts/generate_sample_docs.js"
   },
