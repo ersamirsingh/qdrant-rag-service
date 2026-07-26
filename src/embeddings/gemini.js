@@ -7,7 +7,7 @@ let genAIInstance = null;
 function getGenAI() {
   if (!genAIInstance) {
     if (!config.gemini.apiKey) {
-      throw new Error('GEMINI_API_KEY environment variable is missing.');
+      throw new Error('GEMINI_API_KEY environment variable is missing in .env');
     }
     genAIInstance = new GoogleGenerativeAI(config.gemini.apiKey);
   }
@@ -17,28 +17,26 @@ function getGenAI() {
 export async function generateEmbedding(text) {
   const genAI = getGenAI();
   const primaryModel = config.gemini.embeddingModel || 'text-embedding-004';
+  const fallbackModels = ['text-embedding-004', 'gemini-embedding-001', 'gemini-embedding-2'];
 
-  try {
-    const model = genAI.getGenerativeModel({ model: primaryModel });
-    const response = await model.embedContent(text);
-    return response.embedding.values;
-  } catch (err) {
-    // If 404 is returned (e.g. text-embedding-004 not available for specific key/region API version), try embedding-001 fallback
-    if (err?.status === 404 || err?.message?.includes('404')) {
-      logger.warn({ primaryModel, fallbackModel: 'embedding-001' }, 'Primary embedding model returned 404, retrying with fallback model embedding-001');
-      try {
-        const fallbackModel = genAI.getGenerativeModel({ model: 'embedding-001' });
-        const fallbackResponse = await fallbackModel.embedContent(text);
-        return fallbackResponse.embedding.values;
-      } catch (fallbackErr) {
-        logger.error({ err: fallbackErr, textSnippet: text.substring(0, 50) }, 'Gemini fallback embedding generation failed');
-        throw fallbackErr;
+  const modelsToTry = [primaryModel, ...fallbackModels.filter((m) => m !== primaryModel)];
+
+  for (const modelName of modelsToTry) {
+    try {
+      const model = genAI.getGenerativeModel({ model: modelName });
+      const response = await model.embedContent(text);
+      return response.embedding.values;
+    } catch (err) {
+      if (err?.status === 404 || err?.message?.includes('404')) {
+        logger.warn({ modelName }, 'Embedding model returned 404, trying next available model...');
+        continue;
       }
+      logger.error({ err, modelName, textSnippet: text.substring(0, 50) }, 'Gemini embedding generation failed');
+      throw err;
     }
-
-    logger.error({ err, textSnippet: text.substring(0, 50) }, 'Gemini embedding generation failed');
-    throw err;
   }
+
+  throw new Error('None of the supported Gemini embedding models were available on this API key.');
 }
 
 export async function generateBatchEmbeddings(texts) {

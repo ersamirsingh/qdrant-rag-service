@@ -17,19 +17,20 @@ export function getQdrantClient() {
   return clientInstance;
 }
 
-export async function ensureCollection(customClient = null) {
+export async function ensureCollection(customClient = null, vectorDim = null) {
   const client = customClient || getQdrantClient();
   const collectionName = config.qdrant.collectionName;
+  const targetSize = vectorDim || config.qdrant.vectorSize;
 
   try {
     const collections = await client.getCollections();
     const exists = collections.collections.some((col) => col.name === collectionName);
 
     if (!exists) {
-      logger.info({ collectionName }, 'Creating Qdrant collection');
+      logger.info({ collectionName, targetSize }, 'Creating Qdrant collection');
       await client.createCollection(collectionName, {
         vectors: {
-          size: config.qdrant.vectorSize,
+          size: targetSize,
           distance: config.qdrant.distanceMetric,
         },
       });
@@ -46,7 +47,8 @@ export async function ensureCollection(customClient = null) {
 
 export async function upsertPoints(points, customClient = null) {
   const client = customClient || getQdrantClient();
-  await ensureCollection(client);
+  const dim = points.length > 0 && points[0].vector ? points[0].vector.length : null;
+  await ensureCollection(client, dim);
 
   try {
     const result = await client.upsert(config.qdrant.collectionName, {
@@ -62,7 +64,7 @@ export async function upsertPoints(points, customClient = null) {
 
 export async function searchPoints(vector, topK, filterSource = null, customClient = null) {
   const client = customClient || getQdrantClient();
-  await ensureCollection(client);
+  await ensureCollection(client, vector ? vector.length : null);
 
   const searchParams = {
     vector,
