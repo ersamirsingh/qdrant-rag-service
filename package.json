@@ -1,0 +1,39 @@
+{
+  "name": "qdrant-rag-service",
+  "version": "1.0.0",
+  "description": "RAG Q&A service powered by Qdrant Cloud and Google Gemini",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "jest --config jest.config.js",
+    "eval": "node scripts/eval.js",
+    "gen:docs": "node scripts/generate_sample_docs.js"
+  },
+  "keywords": [
+    "rag",
+    "qdrant",
+    "gemini",
+    "express",
+    "vector-search"
+  ],
+  "author": "Engineer",
+  "license": "MIT",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0",
+    "@qdrant/js-client-rest": "^1.12.0",
+    "cheerio": "^1.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1",
+    "marked": "^15.0.0",
+    "pdf-parse": "^1.1.1",
+    "pino": "^9.5.0"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.5.14",
+    "jest": "^29.7.0",
+    "pino-pretty": "^13.0.0",
+    "supertest": "^7.0.0"
+  }
+}
